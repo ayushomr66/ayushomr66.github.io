@@ -322,6 +322,40 @@ html body #app button.main,html body #app button.daily{background:linear-gradien
 .avs button.on{outline:3px solid #1565ff}
 #pn,#pg,#code{width:100%;box-sizing:border-box;margin-bottom:10px;background:#fff!important;color:#0b1f4d!important;border:2px solid #bcd2ff!important}
 </style>
+<style>
+#splash{z-index:999!important;background:radial-gradient(#1565ff22 2px,transparent 3px) 0 0/26px 26px,#fff!important;justify-content:flex-start!important;gap:6px!important;padding:0 20px 18px!important;overflow:hidden auto}
+#splash:before{content:"";position:absolute;top:0;left:-25%;width:150%;height:330px;border-radius:0 0 50% 50%;background:linear-gradient(135deg,#061f6e,#1565ff 60%,#19c3ff);box-shadow:0 14px 34px #1565ff55}
+#splash>*{position:relative}
+#splash .halo{width:150px;height:150px;flex:none;margin-top:36px}
+#splash .halo:before{background:conic-gradient(#fff,#7fd4ff,#fff,#1565ff,#fff)!important}
+#splash h1{color:#fff!important;margin:12px 0 0;text-shadow:0 3px 12px #0005}
+#splash h1 span{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:none!important}
+#splash p{color:#fff!important;margin:0}
+#splash .by,#splash .sig{display:none!important}
+#splash .wl{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px;flex:none;margin:auto 0;padding:18px 14px;border-radius:30px;background:#fff;border:2px solid #cfe0ff;box-shadow:0 16px 40px #1565ff2b;animation:up .7s 2.3s both}
+.wl .omr{display:flex;gap:12px;margin-bottom:10px}
+.wl .omr i{width:30px;height:30px;border-radius:50%;border:2px solid #1565ff;display:grid;place-items:center;font:800 .8rem system-ui;font-style:normal;color:#1565ff}
+.wl .omr i.f{animation:bub .5s 2.9s both}
+@keyframes bub{from{background:#fff;color:#1565ff}to{background:#0a2a8c;border-color:#0a2a8c;color:#fff}}
+.wl .wt{color:#1565ff;font-weight:800;font-size:1.05rem;letter-spacing:6px;text-transform:uppercase}
+.wl .wu{font:700 2.5rem/1.3 "Dancing Script","Segoe Script",cursive;color:#0a2a8c;overflow-wrap:anywhere;max-width:100%;text-align:center}
+.wl .wm{margin-top:10px;color:#6b7a99;font-size:.72rem;letter-spacing:5px;text-transform:uppercase}
+.wl .wa{font:700 2.2rem/1.35 "Great Vibes","Dancing Script","Segoe Script",cursive;background:linear-gradient(100deg,#0a2a8c,#1565ff 50%,#00a6e8);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 12px}
+.wl .wline{width:190px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#1565ff,transparent)}
+.wl .wk{margin-top:12px;padding:7px 16px;border-radius:30px;background:#eaf2ff;color:#0a2a8c;font-weight:800;font-size:.95rem}
+#splash #enter{order:2;flex:none;background:linear-gradient(100deg,#0a2a8c,#1565ff,#19c3ff)!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px #1565ff66!important}
+body:has(#splash) #news{display:none!important}
+</style>
+<style>
+#splash .side{position:absolute;top:10px;right:14px;z-index:2;color:#dbe8ff;font:600 .75rem system-ui}
+#splash .side b{font:700 1.05rem "Dancing Script","Segoe Script",cursive;color:#ffe27a}
+.wl .wu{font-size:1.8rem!important;background:linear-gradient(100deg,#ff5a1f,#e91e8c,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent!important;padding:0 10px}
+.wl .st{display:flex;gap:10px;margin:8px 0 2px}
+.wl .st i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-style:normal;background:linear-gradient(160deg,#eaf2ff,#cfe0ff);box-shadow:0 5px 12px #1565ff33;animation:hop 1.8s ease-in-out infinite}
+.wl .st i:nth-child(2){animation-delay:.2s}.wl .st i:nth-child(3){animation-delay:.4s}.wl .st i:nth-child(4){animation-delay:.6s}.wl .st i:nth-child(5){animation-delay:.8s}
+@keyframes hop{50%{transform:translateY(-7px)}}
+.hero .uname{font-size:1.7rem!important;line-height:1.35!important;color:#ffe27a!important;-webkit-text-fill-color:#ffe27a!important;background:none!important;filter:none!important;animation:none!important}
+</style>
 </head>
 <body>
 <div id="splash"><div class="halo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="intro" role="img" aria-label="OMR Adda logo"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff4d8d"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b8"/><stop offset="1" stop-color="#e0a93b"/></linearGradient></defs><rect x="4" y="4" width="192" height="192" rx="48" fill="url(#bg)"/><rect x="12" y="12" width="176" height="176" rx="41" fill="#11142b"/><g transform="translate(0 -10)"><g class="cap"><path d="M100 34 170 64 100 94 30 64Z" fill="url(#au)"/><path d="M62 85v25c20 17 56 17 76 0V85l-38 17Z" fill="#e0a93b"/><path d="M170 64v34" stroke="#f7d774" stroke-width="5" stroke-linecap="round"/><circle cx="170" cy="103" r="7" fill="#f7d774"/></g></g><g transform="translate(0 -18)"><g class="bubs" fill="none" stroke="#fff" stroke-width="5"><circle cx="46" cy="152" r="14"/><circle cx="82" cy="152" r="14"/><circle cx="154" cy="152" r="14"/></g><g class="pick"><circle cx="118" cy="152" r="17" fill="url(#au)"/><path class="tick" pathLength="1" d="m110 152 6 6 11-12" fill="none" stroke="#11142b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g><text class="nm" x="100" y="176" text-anchor="middle" font-family="Dancing Script,cursive" font-size="21" font-style="italic" font-weight="700" fill="#f7d774">Ayush Rathore</text></svg></div><h1>OMR <span>Adda</span></h1><p>Bihar Board 2027 की तैयारी</p><button id="enter" class="main">🚀 शुरू करो</button><p class="by">made by <span class="sig"><em>👑</em><b>Ayush Rathore</b><svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 9C40 2 80 14 120 6s30 2 36-3"/></svg></span></p></div>
@@ -638,7 +672,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pool=n=>n==='Mix'?[...Object.values(BANK).flat(),...mine]:n==='मेरे सवाल'?mine:n==='गलती कॉपी'?wrong:[...BANK[n],...mine.filter(r=>r[5]===n)];
 
-const URL_APP='https://claude.ai/artifact/9pWTYBKFmL9Ycz9sk9kxtM';
+const URL_APP='https://ayushomr66.github.io';
 async function share(text){
  const msg=text+'\n'+URL_APP;
  try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e.name==='AbortError')return}
@@ -808,7 +842,7 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='31-12-2026 (6)';
+const VER='31-12-2026 (10)';
 const NEWS=['📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
 function showNews(){
  if(document.getElementById('news'))return;
@@ -825,10 +859,10 @@ function home(){
  <button class="rep" id="rp">📊 <b>मेरी Progress Report</b> →</button><p></p>
  <button class="daily" id="daily"><b>⚡ आज का Challenge</b>10 Mix सवाल · रोज़ खेलो, streak बढ़ाओ</button>
  <h2>विषय चुनो</h2><p id="note"></p><div class="grid">${names.map(n=>`<button class="sub" data-s="${n}" style="--c:${LOGO[n][0]}">${pool(n).length>=450?'<em class="tag">450+</em>':''}<span class="logo">${LOGO[n][1]}</span><b>${n}</b><small>${pool(n).length} सवाल${best[n]!=null?' · best '+best[n]+'%':''}</small><span class="bar"><u style="width:${best[n]||0}%"></u></span></button>`).join('')}</div>
- <p></p><button class="main" id="add" style="width:100%">+ अपना सवाल जोड़ो</button><p></p><button id="share" style="width:100%">📤 दोस्तों को Share करो</button><p></p><button id="wn" style="width:100%">🔔 नया क्या है · update ${VER}</button>`;
- document.getElementById('wn').onclick=showNews;
+ <p></p><button class="main" id="add" style="width:100%">+ अपना सवाल जोड़ो</button><p></p><div class="card" style="text-align:center">🌐 हमारी website<br><a href="https://ayushomr66.github.io" style="font-weight:800;font-size:18px;color:#1565ff">ayushomr66.github.io</a></div><p></p><button id="share" style="width:100%">📤 दोस्तों को Share करो</button><p></p><button id="wn" style="width:100%">🔔 नया क्या है · update ${VER}</button>`;
+ document.getElementById('wn').onclick=showNews;document.getElementById('share').onclick=()=>share('OMR Adda पर Bihar Board के objective सवालों की practice करो 📝');
  if(load('ver','')!==VER&&userName)showNews();
- document.getElementById('share').onclick=()=>share('OMR Adda पर Bihar Board के objective सवालों की practice करो 📝');
+ 
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>subject(b.dataset.s,SEL.mode,SEL.n));
  document.getElementById('add').onclick=()=>editor();
  document.getElementById('hl').src=LOGO_SRC;
@@ -920,9 +954,9 @@ function finish(){
  st.tests++;st.right+=c;st.skip+=sk;st.bad+=T.qs.length-c-sk;u.t++;u.r+=c;u.n+=T.qs.length;st.subs[T.name]=u;
  st.log.unshift({s:T.name,c,n:T.qs.length,d:Date.now()});st.log=st.log.slice(0,20);save('stats',st);if(pc>=60)party();
  app.innerHTML=`<div class="card" style="text-align:center">${timeUp?'<p>⏰ समय खत्म!</p>':''}<div class="big">${c}/${T.qs.length}</div><b>${pc}% · ${pc>=80?'शानदार! 🔥':pc>=50?'अच्छा है, थोड़ा और 💪':'कोई बात नहीं, दोबारा करो 🌱'}</b></div>
- <button id="share" style="width:100%;margin-bottom:8px">📤 Score Share करो</button><button class="main" id="home" style="width:100%">Home</button>
+ <button class="main" id="home" style="width:100%">Home</button>
  ${T.qs.map((q,i)=>{const g=q.pick!==null&&q.o[q.pick]===q.r[1];return `<div class="card ${g?'ok':'no'}"><b>${i+1}. ${esc(q.r[0])}</b><p>तुम्हारा: ${q.pick===null?'खाली':esc(q.o[q.pick])}</p>${g?'✅':'सही: <span class="ans-hi">'+esc(q.r[1])+'</span>'}</div>`}).join('')}`;
- document.getElementById('home').onclick=home;document.getElementById('share').onclick=()=>share(`मैंने OMR Adda पर ${T.name} में ${c}/${T.qs.length} (${pc}%) score किया 🔥 तुम भी try करो:`);scrollTo(0,0);
+ document.getElementById('home').onclick=home;scrollTo(0,0);
 }
 
 function editor(msg=''){
@@ -944,8 +978,9 @@ function editor(msg=''){
 home();
 // opening screen: logo animation, फिर अपने-आप अंदर
 const sp=document.getElementById('splash');
+sp.insertAdjacentHTML('beforeend',`<span class="side">made by <b>Ayush Rathore</b></span><div class="wl"><div class="omr"><i>A</i><i>B</i><i class="f">✓</i><i>D</i></div><span class="wt">Welcome</span>${load('name','')?`<b class="wu">${esc(load('name',''))}</b>`:''}<div class="st"><i>📚</i><i>✏️</i><i>🎓</i><i>📝</i><i>🔬</i></div><span class="wk">🌐 ayushomr66.github.io</span></div>`);
 let entered=false;const enter=()=>{if(entered)return;entered=true;if(!load('name',''))askName();sp.classList.add('go');setTimeout(()=>sp.remove(),600)};
-sp.onclick=enter;setTimeout(enter,4200);
+sp.onclick=enter;setTimeout(enter,6000);
 </script>
 <script>
 (()=>{
