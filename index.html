@@ -934,8 +934,8 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='01-01-2027 (5)';
-const NEWS=['👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
+const VER='01-01-2027 (6)';
+const NEWS=['📄 VIP में अब PDF notes','👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
 function showNews(){
  if(document.getElementById('news'))return;
  const d=document.createElement('div');d.id='news';
@@ -1160,12 +1160,51 @@ html body #app #vipb{display:block;width:100%;margin-top:12px;padding:18px!impor
 #vipb small{display:block;font:600 .8rem system-ui;letter-spacing:0;color:#fff;margin-top:4px}
 html body #app #vh{color:#ffd54a!important;-webkit-text-fill-color:#ffd54a!important;background:none!important}
 html body #app #vp{color:#fff!important}
+#pdfv{position:fixed;inset:0;z-index:1003;overflow:auto;background:#1b1d24;text-align:center}
+#pbar{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:8px;background:#0b0b0f}
+#pbar b{color:#ffd54a;text-align:left}
+#pm{color:#fff}
+#pp canvas{display:block;width:100%;max-width:800px;margin:0 auto 8px;background:#fff}
 .vnote{white-space:pre-wrap;overflow-wrap:anywhere;color:#0a1b4a}
 .vf input,.vf textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:12px}
 html body #app .vbtn{display:block;width:100%;margin-top:8px;text-align:center;box-sizing:border-box}
 </style>
 <script>
 const ADMIN='ayushomradda66@gmail.com';
+const PART=900000,MAXPDF=10*1024*1024,PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const partRef=(db,id,i)=>db.collection('notes').doc(id+'_p'+i);
+async function addPdf(db,title,file,say){
+ const u=new Uint8Array(await file.arrayBuffer()),n=Math.ceil(u.length/PART),id='n'+Date.now();
+ for(let i=0;i<n;i++){say('⏳ Upload हो रहा है… '+Math.round(i*100/n)+'% (app बंद मत करना)');
+  await partRef(db,id,i).set({kind:'part',d:firebase.firestore.Blob.fromUint8Array(u.slice(i*PART,(i+1)*PART))})}
+ await db.collection('notes').doc(id).set({kind:'note',title,parts:n,size:u.length,t:Date.now()});
+}
+async function delNote(db,n){
+ await db.collection('notes').doc(n.id).delete();
+ for(let i=0;i<(n.parts||0);i++)await partRef(db,n.id,i).delete();
+}
+async function openPdf(db,n){
+ const v=document.createElement('div');v.id='pdfv';
+ v.innerHTML='<div id="pbar"><button id="px">← बंद करो</button><b></b></div><p id="pm">⏳ PDF खुल रही है…</p><div id="pp"></div>';
+ v.querySelector('b').textContent=n.title;document.body.appendChild(v);
+ v.querySelector('#px').onclick=()=>v.remove();
+ const msg=v.querySelector('#pm');
+ try{
+  if(!window.pdfjsLib)await new Promise((ok,no)=>{const x=document.createElement('script');x.src=PDFJS+'pdf.min.js';x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.appendChild(x)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+  const all=new Uint8Array(n.size);
+  for(let i=0;i<n.parts;i++){if(!v.isConnected)return;msg.textContent='⏳ PDF आ रही है… '+Math.round(i*100/n.parts)+'%';
+   all.set((await partRef(db,n.id,i).get()).data().d.toUint8Array(),i*PART)}
+  const doc=await pdfjsLib.getDocument({data:all,isEvalSupported:false}).promise;
+  for(let p=1;p<=doc.numPages;p++){if(!v.isConnected)return;msg.textContent='📄 Page '+p+' / '+doc.numPages;
+   const page=await doc.getPage(p),w=Math.min(v.clientWidth,800),base=page.getViewport({scale:1}),
+    vp=page.getViewport({scale:w/base.width*Math.min(devicePixelRatio||1,2)}),c=document.createElement('canvas'),g=c.getContext('2d');
+   c.width=vp.width;c.height=vp.height;v.querySelector('#pp').appendChild(c);
+   await page.render({canvasContext:g,viewport:vp}).promise;
+   g.fillStyle='rgba(120,120,120,.22)';g.font='700 '+Math.round(c.width/24)+'px system-ui';g.textAlign='center';g.fillText(gUser?gUser.email:'',c.width/2,c.height/2)}
+  msg.textContent='✅ '+doc.numPages+' page';
+ }catch(e){msg.textContent='⚠️ PDF नहीं खुली। Internet check करके दोबारा try करो।'}
+}
 async function vip(){
  document.body.className='testing';scrollTo(0,0);
  const head=`<button id="home">← Home</button><div class="card" style="text-align:center;background:#0b0b0f!important;border:2px solid #ffd54a!important"><h1 id="vh">👑 VIP ONLY 🥶</h1><p id="vp">Special notes, सिर्फ़ VIP के लिए</p></div>`;
@@ -1189,24 +1228,30 @@ async function vip(){
     db.collection('requests').doc(me).set({utr:u,name:userName,t:Date.now()}).then(()=>m.textContent='✅ Request पहुँच गई। Payment check होने के बाद VIP खुलेगा।',()=>m.textContent='❌ नहीं पहुँची, दोबारा try करो')};
    return;
   }
-  const notes=(await db.collection('notes').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);
+  const notes=(await db.collection('notes').where('kind','==','note').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);
   const reqs=boss?(await db.collection('requests').get()).docs.map(d=>({id:d.id,...d.data()})):[];
   if(!here())return;
-  draw(`${notes.length?notes.map(n=>`<div class="card"><h2>📒 ${esc(n.title)}</h2><div class="vnote">${esc(n.body)}</div>${boss?`<button class="vbtn" data-del="${esc(n.id)}">🗑 हटाओ</button>`:''}</div>`).join(''):'<div class="card" style="text-align:center">अभी कोई note नहीं है।</div>'}
+  draw(`${notes.length?notes.map(n=>`<div class="card"><h2>📒 ${esc(n.title)}</h2><p><small>PDF · ${(n.size/1048576).toFixed(1)} MB</small></p><button class="main vbtn" data-pdf="${esc(n.id)}">📖 PDF खोलो</button>${boss?`<button class="vbtn" data-del="${esc(n.id)}">🗑 हटाओ</button>`:''}</div>`).join(''):'<div class="card" style="text-align:center">अभी कोई note नहीं है।</div>'}
   ${boss?`<h2>⚙️ Admin (सिर्फ़ आपको दिखता है)</h2>
-  <div class="card vf"><b>➕ नया note</b><input id="nt" placeholder="Title, जैसे विज्ञान VIP Note 1"><textarea id="nb" rows="7" placeholder="Notes यहाँ लिखो या paste करो"></textarea><button class="main vbtn" id="na">Note डालो</button></div>
+  <div class="card vf"><b>➕ नया PDF note</b><input id="nt" placeholder="Title, जैसे विज्ञान VIP Note 1"><input id="nf" type="file" accept="application/pdf,.pdf"><p><small>10 MB तक की PDF</small></p><button class="main vbtn" id="na">📤 PDF डालो</button><p id="nm"></p></div>
   <div class="card vf"><b>💰 Payment setting</b><input id="cu" placeholder="UPI ID (मम्मी/पापा की)" value="${esc(cfg.upi||'')}"><input id="cn" placeholder="UPI पर जो नाम है" value="${esc(cfg.payee||'')}"><input id="cp" type="number" min="1" placeholder="Price ₹" value="${esc(cfg.price||'')}"><button class="main vbtn" id="cs">Save करो</button></div>
   <div class="card vf"><b>📩 Requests (${reqs.length})</b><p><small>पहले bank/UPI app में UTR और पैसे check करो, तभी हाँ दबाओ।</small></p>${reqs.map(r=>`<div class="card"><b>${esc(r.name||'')}</b><br><small style="overflow-wrap:anywhere">${esc(r.id)}</small><br>UTR: ${esc(r.utr)}<button class="main vbtn" data-ok="${esc(r.id)}">✅ VIP बनाओ</button><button class="vbtn" data-no="${esc(r.id)}">❌ हटाओ</button></div>`).join('')}</div>
   <div class="card vf"><b>👑 Email से VIP</b><input id="ve" type="email" placeholder="student का Gmail"><button class="main vbtn" id="va">VIP बनाओ</button><button class="vbtn" id="vr">VIP हटाओ</button></div><p id="vm" style="text-align:center"></p>`:''}`);
+  app.querySelectorAll('[data-pdf]').forEach(x=>x.onclick=()=>openPdf(db,notes.find(n=>n.id===x.dataset.pdf)));
   if(!boss)return;
   const $=id=>document.getElementById(id),fail=()=>$('vm').textContent='❌ नहीं हुआ, internet और Firebase rules check करो';
   const done=p=>p.then(()=>vip(),fail);
-  $('na').onclick=()=>{const t=$('nt').value.trim(),b=$('nb').value.trim();if(t&&b)done(db.collection('notes').add({title:t,body:b,t:Date.now()}))};
+  $('na').onclick=()=>{const f=$('nf').files[0],say=m=>$('nm')&&($('nm').textContent=m);
+   if(!f){say('पहले PDF चुनो');return}
+   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){say('सिर्फ़ PDF file चुनो');return}
+   if(f.size>MAXPDF){say('PDF 10 MB से बड़ी है, छोटी करो');return}
+   $('na').disabled=true;
+   addPdf(db,$('nt').value.trim()||f.name.replace(/\.pdf$/i,''),f,say).then(()=>{if($('na'))vip()},()=>{say('❌ Upload नहीं हुआ, दोबारा try करो');if($('na'))$('na').disabled=false})};
   $('cs').onclick=()=>{const u=$('cu').value.trim(),p=Math.floor(+$('cp').value);if(u.includes('@')&&p>0)done(db.collection('config').doc('vip').set({upi:u,payee:$('cn').value.trim(),price:p}));else $('vm').textContent='UPI ID और price सही लिखो'};
   const email=()=>$('ve').value.trim().toLowerCase();
   $('va').onclick=()=>{if(email().includes('@'))done(db.collection('vip').doc(email()).set({t:Date.now()}))};
   $('vr').onclick=()=>{if(email().includes('@')&&confirm('इसका VIP हटाएँ?'))done(db.collection('vip').doc(email()).delete())};
-  app.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Note हटाएँ?'))done(db.collection('notes').doc(x.dataset.del).delete())});
+  app.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Note हटाएँ?'))done(delNote(db,notes.find(n=>n.id===x.dataset.del)))});
   app.querySelectorAll('[data-ok]').forEach(x=>x.onclick=()=>done(db.collection('vip').doc(x.dataset.ok).set({t:Date.now()}).then(()=>db.collection('requests').doc(x.dataset.ok).delete())));
   app.querySelectorAll('[data-no]').forEach(x=>x.onclick=()=>{if(confirm('Request हटाएँ?'))done(db.collection('requests').doc(x.dataset.no).delete())});
  }catch(e){if(here())draw('<div class="card">⚠️ VIP अभी नहीं खुल पाया। Internet check करो और दोबारा try करो।</div>')}
