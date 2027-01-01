@@ -880,8 +880,8 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='01-01-2027 (1)';
-const NEWS=['🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
+const VER='01-01-2027 (2)';
+const NEWS=['✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
 function showNews(){
  if(document.getElementById('news'))return;
  const d=document.createElement('div');d.id='news';
@@ -1020,9 +1020,132 @@ sp.insertAdjacentHTML('beforeend',`<svg class="art" viewBox="0 0 360 230" xmlns=
 let entered=false;const enter=()=>{if(entered)return;entered=true;if(!load('name',''))askName();sp.classList.add('go');setTimeout(()=>sp.remove(),600)};
 sp.onclick=enter;setTimeout(enter,6000);
 </script>
+<style>
+#intro{position:fixed;inset:0;z-index:1001;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#2a7bff,#0b3fb8 55%,#061a52);transition:clip-path .55s cubic-bezier(.7,0,.3,1);clip-path:circle(150% at 50% 42%)}
+#intro.out{clip-path:circle(0 at 50% 42%);pointer-events:none}
+#intro svg{width:min(88vw,380px);height:auto;overflow:visible}
+#intro svg *{transform-box:view-box;transform-origin:150px 150px}
+#intro .r1{animation:iSpin 3s linear both,iGone .35s 1.45s forwards}
+#intro .r2{stroke-dasharray:600;stroke-dashoffset:600;animation:iDraw .8s .1s forwards,iGone .35s 1.45s forwards}
+#intro .bub{opacity:0;animation:iPop .4s forwards,iGone .3s 1.45s forwards;transform-box:fill-box!important;transform-origin:center!important}
+#intro .fill{opacity:0;animation:iPop .35s .95s forwards,iGone .3s 1.45s forwards;transform-box:fill-box!important;transform-origin:center!important}
+#intro .dia{opacity:0;animation:iDia .8s 1.45s cubic-bezier(.3,1.5,.5,1) forwards}
+#intro .mark{opacity:0;animation:iFade .4s 1.95s forwards}
+#intro .nm{position:absolute;left:0;right:0;top:calc(50% + 132px);text-align:center;color:#fff;font:900 2rem system-ui,sans-serif;letter-spacing:4px;white-space:nowrap}
+#intro .nm i{display:inline-block;font-style:normal;opacity:0;animation:iLet .45s forwards;min-width:.35em}
+@keyframes iSpin{from{transform:rotate(0) scale(.5);opacity:0}20%{opacity:1}to{transform:rotate(300deg) scale(1)}}
+@keyframes iDraw{to{stroke-dashoffset:0}}
+@keyframes iPop{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+@keyframes iGone{to{opacity:0;transform:scale(.4)}}
+@keyframes iDia{from{opacity:0;transform:rotate(-135deg) scale(.2)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+@keyframes iFade{to{opacity:1}}
+@keyframes iLet{from{opacity:0;transform:translateY(26px) scale(.6)}to{opacity:1;transform:none}}
+
+#slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px 0 6px;scrollbar-width:none}
+#slides::-webkit-scrollbar{display:none}
+html body #app #slides button{flex:0 0 100%;scroll-snap-align:center;text-align:left;border:0!important;border-radius:22px!important;padding:18px 96px 18px 18px!important;min-height:112px;position:relative;overflow:hidden;color:#fff!important;background:var(--g)!important}
+#slides button b{display:block;font-size:1.2rem;color:#fff}
+#slides button span{display:block;font-size:.85rem;color:#fff;opacity:.92;margin-top:4px}
+#slides button i{position:absolute;right:16px;top:50%;font:normal 3.6rem/1 system-ui;transform:translateY(-50%);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-62%) rotate(8deg)}}
+#dots{display:flex;justify-content:center;gap:6px}
+#dots u{width:7px;height:7px;border-radius:9px;background:#b9ccf5;transition:width .3s}
+#dots u.on{width:20px;background:#1565ff}
+.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+html body #app .tiles3 button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px!important;border-radius:20px!important;background:#fff!important;color:#0a1b4a!important;border:1px solid #dbe6ff!important;box-shadow:0 6px 16px #1565ff1c!important;animation:tin .45s var(--d) cubic-bezier(.3,1.5,.5,1) both}
+.tiles3 i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font:normal 1.6rem/1 system-ui;background:var(--c)}
+.tiles3 b{font-size:.8rem;line-height:1.25;color:#0a1b4a}
+.tiles3 small{font-size:.68rem;color:#6b7a99}
+@keyframes tin{from{opacity:0;transform:translateY(18px) scale(.8)}to{opacity:1;transform:none}}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:#fff;border-top:1px solid #dbe6ff;box-shadow:0 -6px 18px #1565ff1a;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+html body #bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:6px 0!important;border:0!important;background:none!important;box-shadow:none!important;color:#6b7a99!important;font:700 .72rem system-ui}
+#bnav button i{font:normal 1.25rem/1.2 system-ui}
+html body #bnav button.on{color:#1565ff!important;background:#eaf1ff!important;border-radius:14px!important}
+body{padding-bottom:84px!important}
+body.testing #bnav,body:has(#splash) #bnav,body:has(#news) #bnav{display:none}
+@media (prefers-reduced-motion:reduce){#intro{display:none}.tiles3 button,#slides button i{animation:none!important}}
+</style>
 <script>
 (()=>{
-const M={"मेरे Badges":"My Badges","Profile बदलो":"Edit profile","अपना icon चुनो":"Choose your icon","नाम":"Name","Board में target (500 में)":"Board target (out of 500)","Save करो":"Save","मेरा target":"my target","पहला test":"First test","100 सही":"100 correct","500 सही":"500 correct","7 दिन streak":"7 day streak","80% सही (50+ सवाल)":"80% correct (50+ questions)","📊 पूरी Progress Report":"📊 Full Progress Report","📋 मेरा backup code copy करो":"📋 Copy my backup code","⬇️ Progress वापस लाओ":"⬇️ Restore progress","दूसरे phone में अपनी progress ले जाने के लिए code copy करो, फिर वहाँ paste करो।":"To move your progress to another phone, copy the code and paste it there.",'विज्ञान':'Science','गणित':'Maths','सामाजिक विज्ञान':'Social Science','हिन्दी':'Hindi','संस्कृत':'Sanskrit','हिन्दी व्याकरण':'Hindi Grammar','संस्कृत व्याकरण':'Sanskrit Grammar','मेरे सवाल':'My Questions','गलती कॉपी':'Mistake Book',
+/* opening animation */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const o=document.createElement('div');o.id='intro';
+ const dots=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${150+128*Math.cos(a)}" cy="${150+128*Math.sin(a)}" r="${i%3?4:8}" fill="${i%3?'#fff':'#ffd54a'}"/>`}).join('');
+ const bubs=[['A',150,92],['B',208,150],['C',150,208],['D',92,150]].map(([t,x,y],i)=>`<g class="bub" style="animation-delay:${.25+i*.13}s,1.45s"><circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y+7}" text-anchor="middle" fill="#fff" font="900 20px system-ui" style="font:900 20px system-ui">${t}</text></g>`).join('');
+ o.innerHTML=`<svg viewBox="0 0 300 300"><g class="r1"><circle cx="150" cy="150" r="128" fill="none" stroke="#ffffff55" stroke-width="1.5"/>${dots}</g><circle class="r2" cx="150" cy="150" r="95" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${bubs}<g class="fill"><circle cx="208" cy="150" r="21" fill="#ffd54a"/><path d="M198 150l7 8 13-15" fill="none" stroke="#0a2160" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><rect class="dia" x="82" y="82" width="136" height="136" rx="26" fill="#fff"/><g class="mark"><circle cx="150" cy="150" r="46" fill="none" stroke="#1565ff" stroke-width="12"/><circle cx="150" cy="150" r="24" fill="#0a2160"/><path d="M139 150l8 9 15-18" fill="none" stroke="#ffd54a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="nm">${[...'OMR ADDA'].map((c,i)=>`<i style="animation-delay:${1.9+i*.06}s">${c}</i>`).join('')}</div>`;
+ document.body.appendChild(o);
+ let done=false;const out=()=>{if(done)return;done=true;o.classList.add('out');setTimeout(()=>o.remove(),600)};
+ o.onclick=e=>{e.stopPropagation();out()};setTimeout(out,3000);
+}
+
+/* dashboard */
+const quiet=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
+const subs=()=>Object.keys(BANK);
+const pyq=s=>pool(s).filter(r=>kind(r)==='p');
+function pick(title,list,info,go){
+ app.innerHTML=`<button id="home">← Home</button><div class="card" style="text-align:center"><h1>${title}</h1><p>विषय चुनो</p></div>${list.map(s=>`<button class="pick" data-p="${s}"><b>${s}</b>${info(s)}</button>`).join('')}`;
+ document.getElementById('home').onclick=home;
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+ document.body.className='testing';scrollTo(0,0);
+}
+function listen(s){
+ const all=mix(pool(s));let i=0,on=false,run=0;const en=/english/i.test(s)||s==='अंग्रेज़ी';
+ app.innerHTML=`<button id="home">← Home</button><div class="card" style="text-align:center"><h1>🎧 ${s}</h1><p id="cnt"></p></div><div class="card rev"><b id="lq"></b><div class="ans" id="la"></div></div><div class="row"><button id="lp">पीछे</button><button id="pl" class="main">▶ सुनो</button><button id="ln">आगे</button></div><p id="lm" style="text-align:center"></p>`;
+ document.body.className='testing';scrollTo(0,0);
+ const $=id=>document.getElementById(id);
+ const paint=()=>{$('cnt').textContent=(i+1)+' / '+all.length;$('lq').textContent=all[i][0];$('la').textContent='✔ '+all[i][1];$('pl').textContent=on?'⏸ रोको':'▶ सुनो'};
+ const say=()=>{const id=++run;quiet();paint();if(!on)return;
+  const u=new SpeechSynthesisUtterance(all[i][0]+' । '+(en?'Answer: ':'जवाब: ')+all[i][1]);u.lang=en?'en-IN':'hi-IN';u.rate=.9;
+  u.onend=()=>{if(id===run&&on&&$('pl')){if(i<all.length-1){i++;say()}else{on=false;paint()}}};
+  speechSynthesis.speak(u)};
+ $('pl').onclick=()=>{if(!window.speechSynthesis){$('lm').textContent='इस phone के browser में आवाज़ नहीं चलती';return}on=!on;say()};
+ $('ln').onclick=()=>{i=Math.min(all.length-1,i+1);say()};$('lp').onclick=()=>{i=Math.max(0,i-1);say()};
+ $('home').onclick=()=>{on=false;quiet();home()};paint();
+}
+const go={
+ mcq:()=>pick('📝 MCQ Test',subs(),s=>pool(s).length+' सवाल',s=>subject(s,SEL.mode,SEL.n)),
+ rev:()=>pick('📖 Revision',subs(),s=>'सवाल और सही जवाब पढ़ो',s=>revise(s,SEL.mode,SEL.n,0)),
+ pyq:()=>pick('📅 PYQ 2022–2026',subs().filter(s=>pyq(s).length),s=>pyq(s).length+' board सवाल',s=>shayari(()=>start(s,'p',20,pyq(s)))),
+ model:()=>pick('🏆 Model Test',subs(),s=>'100 सवाल · Exam mode · app का अपना practice test',s=>shayari(()=>start(s,'e',100))),
+ subj:()=>pick('✍️ Subjective',subs().filter(s=>SUBQ[s]),s=>'जवाब के साथ',s=>subjective(s,SEL.mode,SEL.n)),
+ audio:()=>pick('🎧 सुनकर पढ़ो',subs(),s=>'सवाल और जवाब आवाज़ में',listen),
+ video:()=>pick('▶️ Video Class',subs(),s=>'YouTube पर खोजेगा',s=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('Bihar board class 10 '+s+' 2027'),'_blank')),
+ book:()=>window.open('https://ncert.nic.in/textbook.php','_blank'),
+ day:()=>shayari(()=>start('Mix','p',10)),
+ bad:()=>start('गलती कॉपी',SEL.mode,SEL.n),
+ mine:()=>pool('मेरे सवाल').length?subject('मेरे सवाल',SEL.mode,SEL.n):editor(),
+ rep:()=>report()
+};
+const TILES=[['mcq','📝','MCQ Test','#fff1d6'],['rev','📖','Revision','#e1edff'],['pyq','📅','PYQ Papers','#ffe3ec'],['model','🏆','Model Test','#fff6c9'],['subj','✍️','Subjective','#ece4ff'],['audio','🎧','सुनकर पढ़ो','#ffe8d9'],['video','▶️','Video Class','#ffe0e0'],['book','📚','NCERT Books','#dcf5e4'],['day','⚡','आज का Challenge','#d9f4ff'],['bad','📕','गलती कॉपी','#ffe6e6'],['mine','➕','मेरे सवाल','#e4f0ff'],['rep','📊','Progress Report','#e6e9ff']];
+const SL=[['pyq','📅 Board PYQ 2022–2026','पुराने paper के सवाल लगाओ','📜','linear-gradient(110deg,#0a2160,#1565ff)'],['model','🏆 Model Test','100 सवाल, timer के साथ','🎯','linear-gradient(110deg,#5b21b6,#1565ff)'],['day','⚡ आज का Challenge','10 सवाल रोज़, streak बढ़ाओ','🔥','linear-gradient(110deg,#0369a1,#06b6d4)']];
+let slideT=null;
+const base=home;
+home=function(){
+ quiet();base();
+ const rp=document.getElementById('rp'),d=document.getElementById('daily');if(!rp)return;
+ if(rp.nextElementSibling&&rp.nextElementSibling.tagName==='P')rp.nextElementSibling.remove();
+ rp.insertAdjacentHTML('beforebegin',`<div id="slides">${SL.map(s=>`<button data-g="${s[0]}" style="--g:${s[4]}"><b>${s[1]}</b><span>${s[2]}</span><i>${s[3]}</i></button>`).join('')}</div><div id="dots">${SL.map((_,i)=>`<u class="${i?'':'on'}"></u>`).join('')}</div><h2>सारे option</h2><div class="tiles3">${TILES.map((t,i)=>`<button data-g="${t[0]}"><i style="--c:${t[3]}">${t[1]}</i><b>${t[2]}</b></button>`).join('')}</div>`);
+ app.querySelectorAll('.tiles3 button').forEach((b,i)=>b.style.setProperty('--d',i*.05+'s'));
+ rp.remove();if(d)d.remove();
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go[b.dataset.g]());
+ const sl=document.getElementById('slides'),du=[...document.querySelectorAll('#dots u')];
+ const at=()=>Math.round(sl.scrollLeft/(sl.clientWidth+10));
+ sl.onscroll=()=>du.forEach((u,i)=>u.classList.toggle('on',i===at()));
+ clearInterval(slideT);slideT=setInterval(()=>{if(!sl.isConnected){clearInterval(slideT);return}sl.scrollTo({left:(at()+1)%SL.length*(sl.clientWidth+10),behavior:'smooth'})},3500);
+ nav('h');
+};
+const bar=document.createElement('nav');bar.id='bnav';
+bar.innerHTML=[['h','🏠','Home'],['t','📝','Test'],['r','📊','Report'],['p','👤','Profile']].map(x=>`<button data-b="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('');
+document.body.appendChild(bar);
+const nav=k=>bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===k));
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;quiet();const k=b.dataset.b;
+ if(k==='h'){home();scrollTo(0,0)}else if(k==='t')go.mcq();else if(k==='r'){report();nav('r');scrollTo(0,0)}else{profile();scrollTo(0,0)}};
+home();
+})();
+</script>
+<script>
+(()=>{
+const M={"सारे option": "All options", "सुनकर पढ़ो": "Listen & learn", "आज का Challenge": "Today's Challenge", "गलती कॉपी": "Mistake book", "मेरे सवाल": "My questions", "विषय चुनो": "Choose subject", "पुराने paper के सवाल लगाओ": "Practise past paper questions", "100 सवाल, timer के साथ": "100 questions with timer", "10 सवाल रोज़, streak बढ़ाओ": "10 questions daily", "सवाल और सही जवाब पढ़ो": "Read questions and answers", "जवाब के साथ": "With answers", "सवाल और जवाब आवाज़ में": "Questions and answers read aloud", "YouTube पर खोजेगा": "Searches on YouTube", "▶ सुनो": "▶ Play", "⏸ रोको": "⏸ Pause","मेरे Badges":"My Badges","Profile बदलो":"Edit profile","अपना icon चुनो":"Choose your icon","नाम":"Name","Board में target (500 में)":"Board target (out of 500)","Save करो":"Save","मेरा target":"my target","पहला test":"First test","100 सही":"100 correct","500 सही":"500 correct","7 दिन streak":"7 day streak","80% सही (50+ सवाल)":"80% correct (50+ questions)","📊 पूरी Progress Report":"📊 Full Progress Report","📋 मेरा backup code copy करो":"📋 Copy my backup code","⬇️ Progress वापस लाओ":"⬇️ Restore progress","दूसरे phone में अपनी progress ले जाने के लिए code copy करो, फिर वहाँ paste करो।":"To move your progress to another phone, copy the code and paste it there.",'विज्ञान':'Science','गणित':'Maths','सामाजिक विज्ञान':'Social Science','हिन्दी':'Hindi','संस्कृत':'Sanskrit','हिन्दी व्याकरण':'Hindi Grammar','संस्कृत व्याकरण':'Sanskrit Grammar','मेरे सवाल':'My Questions','गलती कॉपी':'Mistake Book',
 'नाम बदलो':'Change name','गोला भरो, score देखो, गलती सुधारो।':'Fill the circle, check your score, fix mistakes.','सवाल':'Questions','दिन streak':'day streak','मेरी Progress Report':'My Progress Report','⚡ आज का Challenge':"⚡ Today's Challenge",'10 Mix सवाल · रोज़ खेलो, streak बढ़ाओ':'10 mixed questions · play daily, grow your streak','विषय चुनो':'Choose a subject','+ अपना सवाल जोड़ो':'+ Add your question','📤 दोस्तों को Share करो':'📤 Share with friends',
 '✍️ Subjective (2022–2026 + V.V.I 2027)':'✍️ Subjective (2022–2026 + V.V.I 2027)','Section-wise, जवाब के साथ':'Section-wise, with answers','📖 पहले Revision करो':'📖 Revise first','सवाल और सही जवाब पढ़ो':'Read questions with correct answers','कितने सवाल का Test?':'How many questions in the test?','सारे':'All','या खुद लिखो:':'Or type a number:','Mode':'Mode','Practice (तुरंत जवाब)':'Practice (instant answer)','Exam (आखिर में result)':'Exam (result at the end)','📝 Test लगाओ':'📝 Start test',
 '📅 Board papers 2022–2026 के objective सवाल (2022 = Sent-up)। जवाब दोबारा जाँचे गए हैं, पर official key नहीं है। ⚠️ वाले किताब से मिला लो।':'📅 Objective questions from 2022–2026 board papers (2022 = Sent-up). Answers were re-checked but there is no official key. Verify the ⚠️ ones with your book.',
