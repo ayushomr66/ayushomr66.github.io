@@ -934,8 +934,8 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='01-01-2027 (4)';
-const NEWS=['👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
+const VER='01-01-2027 (5)';
+const NEWS=['👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
 function showNews(){
  if(document.getElementById('news'))return;
  const d=document.createElement('div');d.id='news';
@@ -1155,6 +1155,63 @@ body{padding-bottom:84px!important}
 body.testing #bnav,body:has(#splash) #bnav,body:has(#news) #bnav{display:none}
 @media (prefers-reduced-motion:reduce){#intro{display:none}.tiles3 button,#slides button i{animation:none!important}}
 </style>
+<style>
+html body #app #vipb{display:block;width:100%;margin-top:12px;padding:18px!important;border-radius:22px!important;border:2px solid #ffd54a!important;background:linear-gradient(110deg,#0b0b0f,#2a2104 60%,#0b0b0f)!important;color:#ffd54a!important;font:900 1.35rem system-ui;letter-spacing:2px;box-shadow:0 10px 24px #ffb30055!important}
+#vipb small{display:block;font:600 .8rem system-ui;letter-spacing:0;color:#fff;margin-top:4px}
+html body #app #vh{color:#ffd54a!important;-webkit-text-fill-color:#ffd54a!important;background:none!important}
+html body #app #vp{color:#fff!important}
+.vnote{white-space:pre-wrap;overflow-wrap:anywhere;color:#0a1b4a}
+.vf input,.vf textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:12px}
+html body #app .vbtn{display:block;width:100%;margin-top:8px;text-align:center;box-sizing:border-box}
+</style>
+<script>
+const ADMIN='ayushomradda66@gmail.com';
+async function vip(){
+ document.body.className='testing';scrollTo(0,0);
+ const head=`<button id="home">← Home</button><div class="card" style="text-align:center;background:#0b0b0f!important;border:2px solid #ffd54a!important"><h1 id="vh">👑 VIP ONLY 🥶</h1><p id="vp">Special notes, सिर्फ़ VIP के लिए</p></div>`;
+ const draw=h=>{app.innerHTML=head+h;document.getElementById('home').onclick=home};
+ draw('<div class="card">⏳ रुको…</div>');
+ const mark=app.firstElementChild,here=()=>mark.isConnected||app.querySelector('h1')?.textContent.includes('VIP ONLY');
+ if(!gUser||!window.firebase||!firebase.firestore){draw('<div class="card">VIP खोलने के लिए internet चालू करके Google से login करो।</div>');return}
+ const db=firebase.firestore(),me=gUser.email.toLowerCase(),boss=me===ADMIN;
+ try{
+  const cfgD=await db.collection('config').doc('vip').get(),cfg=cfgD.exists?cfgD.data():{};
+  const isV=boss||(await db.collection('vip').doc(me).get()).exists;
+  if(!here())return;
+  if(!isV){
+   if(!cfg.upi||!cfg.price){draw('<div class="card" style="text-align:center">🔒 VIP notes जल्द आ रहे हैं।</div>');return}
+   const link=`upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.payee||'OMR Adda')}&am=${cfg.price}&cu=INR&tn=OMR%20Adda%20VIP`;
+   draw(`<div class="card" style="text-align:center"><h2>🔒 VIP बनो: ₹${esc(cfg.price)}</h2><p><small>18 से कम हो तो पहले मम्मी-पापा से पूछो।</small></p><a class="vbtn" href="${esc(link)}"><button class="main vbtn">UPI से pay करो</button></a><p>या इस UPI ID पर भेजो:<br><b style="overflow-wrap:anywhere">${esc(cfg.upi)}</b><br><small>नाम: ${esc(cfg.payee||'')}</small></p></div>
+   <div class="card vf"><b>Payment के बाद</b><input id="utr" inputmode="numeric" maxlength="22" placeholder="UPI Ref / UTR number लिखो"><button class="main vbtn" id="sent">Request भेजो</button><p id="vm"></p></div>`);
+   document.getElementById('sent').onclick=()=>{const u=document.getElementById('utr').value.trim(),m=document.getElementById('vm');
+    if(!/^[A-Za-z0-9]{8,22}$/.test(u)){m.textContent='सही UTR number लिखो';return}
+    m.textContent='⏳ भेज रहे हैं…';
+    db.collection('requests').doc(me).set({utr:u,name:userName,t:Date.now()}).then(()=>m.textContent='✅ Request पहुँच गई। Payment check होने के बाद VIP खुलेगा।',()=>m.textContent='❌ नहीं पहुँची, दोबारा try करो')};
+   return;
+  }
+  const notes=(await db.collection('notes').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);
+  const reqs=boss?(await db.collection('requests').get()).docs.map(d=>({id:d.id,...d.data()})):[];
+  if(!here())return;
+  draw(`${notes.length?notes.map(n=>`<div class="card"><h2>📒 ${esc(n.title)}</h2><div class="vnote">${esc(n.body)}</div>${boss?`<button class="vbtn" data-del="${esc(n.id)}">🗑 हटाओ</button>`:''}</div>`).join(''):'<div class="card" style="text-align:center">अभी कोई note नहीं है।</div>'}
+  ${boss?`<h2>⚙️ Admin (सिर्फ़ आपको दिखता है)</h2>
+  <div class="card vf"><b>➕ नया note</b><input id="nt" placeholder="Title, जैसे विज्ञान VIP Note 1"><textarea id="nb" rows="7" placeholder="Notes यहाँ लिखो या paste करो"></textarea><button class="main vbtn" id="na">Note डालो</button></div>
+  <div class="card vf"><b>💰 Payment setting</b><input id="cu" placeholder="UPI ID (मम्मी/पापा की)" value="${esc(cfg.upi||'')}"><input id="cn" placeholder="UPI पर जो नाम है" value="${esc(cfg.payee||'')}"><input id="cp" type="number" min="1" placeholder="Price ₹" value="${esc(cfg.price||'')}"><button class="main vbtn" id="cs">Save करो</button></div>
+  <div class="card vf"><b>📩 Requests (${reqs.length})</b><p><small>पहले bank/UPI app में UTR और पैसे check करो, तभी हाँ दबाओ।</small></p>${reqs.map(r=>`<div class="card"><b>${esc(r.name||'')}</b><br><small style="overflow-wrap:anywhere">${esc(r.id)}</small><br>UTR: ${esc(r.utr)}<button class="main vbtn" data-ok="${esc(r.id)}">✅ VIP बनाओ</button><button class="vbtn" data-no="${esc(r.id)}">❌ हटाओ</button></div>`).join('')}</div>
+  <div class="card vf"><b>👑 Email से VIP</b><input id="ve" type="email" placeholder="student का Gmail"><button class="main vbtn" id="va">VIP बनाओ</button><button class="vbtn" id="vr">VIP हटाओ</button></div><p id="vm" style="text-align:center"></p>`:''}`);
+  if(!boss)return;
+  const $=id=>document.getElementById(id),fail=()=>$('vm').textContent='❌ नहीं हुआ, internet और Firebase rules check करो';
+  const done=p=>p.then(()=>vip(),fail);
+  $('na').onclick=()=>{const t=$('nt').value.trim(),b=$('nb').value.trim();if(t&&b)done(db.collection('notes').add({title:t,body:b,t:Date.now()}))};
+  $('cs').onclick=()=>{const u=$('cu').value.trim(),p=Math.floor(+$('cp').value);if(u.includes('@')&&p>0)done(db.collection('config').doc('vip').set({upi:u,payee:$('cn').value.trim(),price:p}));else $('vm').textContent='UPI ID और price सही लिखो'};
+  const email=()=>$('ve').value.trim().toLowerCase();
+  $('va').onclick=()=>{if(email().includes('@'))done(db.collection('vip').doc(email()).set({t:Date.now()}))};
+  $('vr').onclick=()=>{if(email().includes('@')&&confirm('इसका VIP हटाएँ?'))done(db.collection('vip').doc(email()).delete())};
+  app.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Note हटाएँ?'))done(db.collection('notes').doc(x.dataset.del).delete())});
+  app.querySelectorAll('[data-ok]').forEach(x=>x.onclick=()=>done(db.collection('vip').doc(x.dataset.ok).set({t:Date.now()}).then(()=>db.collection('requests').doc(x.dataset.ok).delete())));
+  app.querySelectorAll('[data-no]').forEach(x=>x.onclick=()=>{if(confirm('Request हटाएँ?'))done(db.collection('requests').doc(x.dataset.no).delete())});
+ }catch(e){if(here())draw('<div class="card">⚠️ VIP अभी नहीं खुल पाया। Internet check करो और दोबारा try करो।</div>')}
+}
+</script>
 <script>
 (()=>{
 /* opening animation */
@@ -1217,6 +1274,7 @@ home=function(){
  rp.insertAdjacentHTML('beforebegin',`<div id="slides">${SL.map(s=>`<button data-g="${s[0]}" style="--g:${s[4]}"><b>${s[1]}</b><span>${s[2]}</span><i>${s[3]}</i></button>`).join('')}</div><div id="dots">${SL.map((_,i)=>`<u class="${i?'':'on'}"></u>`).join('')}</div><h2>सारे option</h2><div class="tiles3">${TILES.map((t,i)=>`<button data-g="${t[0]}"><i style="--c:${t[3]}">${t[1]}</i><b>${t[2]}</b></button>`).join('')}</div>`);
  app.querySelectorAll('.tiles3 button').forEach((b,i)=>b.style.setProperty('--d',i*.05+'s'));
  rp.remove();if(d)d.remove();
+ document.getElementById('slides').insertAdjacentHTML('beforebegin','<button id="vipb">👑 VIP ONLY 🥶<small>Special notes, सिर्फ़ VIP के लिए</small></button>');document.getElementById('vipb').onclick=vip;
  app.querySelector('.hero').insertAdjacentHTML('afterend','<div class="card" id="gbox" style="text-align:center"></div>');gbox();
  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go[b.dataset.g]());
  const sl=document.getElementById('slides'),du=[...document.querySelectorAll('#dots u')];
