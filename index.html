@@ -934,8 +934,8 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='02-01-2027 (1)';
-const NEWS=['💛 नया पीला opening animation, और Paid Course अब options में सबसे पहले','📄 VIP में अब PDF notes','👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
+const VER='02-01-2027 (3)';
+const NEWS=['📢 अब नया PDF या update आने पर अपने-आप notification आएगा','🔔 नया Notification option','💛 नया पीला opening animation, और Paid Course अब options में सबसे पहले','📄 VIP में अब PDF notes','👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
 function showNews(){
  if(document.getElementById('news'))return;
  const d=document.createElement('div');d.id='news';
@@ -1253,8 +1253,9 @@ async function vip(){
    if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){say('सिर्फ़ PDF file चुनो');return}
    if(f.size>MAXPDF){say('PDF 10 MB से बड़ी है, छोटी करो');return}
    $('na').disabled=true;
-   addPdf(db,$('nt').value.trim()||f.name.replace(/\.pdf$/i,''),f,say).then(()=>{if($('na'))vip()},()=>{say('❌ Upload नहीं हुआ, दोबारा try करो');if($('na'))$('na').disabled=false})};
-  $('cs').onclick=()=>{const u=$('cu').value.trim(),p=Math.floor(+$('cp').value);if(u.includes('@')&&p>0)done(db.collection('config').doc('vip').set({upi:u,payee:$('cn').value.trim(),price:p}));else $('vm').textContent='UPI ID और price सही लिखो'};
+   const title=$('nt').value.trim()||f.name.replace(/\.pdf$/i,'');
+   addPdf(db,title,f,say).then(()=>postNotice('📄 नया PDF आया',title+' · Paid Course में देखो').catch(()=>{})).then(()=>{if($('na'))vip()},()=>{say('❌ Upload नहीं हुआ, दोबारा try करो');if($('na'))$('na').disabled=false})};
+  $('cs').onclick=()=>{const u=$('cu').value.trim(),p=Math.floor(+$('cp').value);if(u.includes('@')&&p>0)done(db.collection('config').doc('vip').set({upi:u,payee:$('cn').value.trim(),price:p},{merge:true}));else $('vm').textContent='UPI ID और price सही लिखो'};
   const email=()=>$('ve').value.trim().toLowerCase();
   $('va').onclick=()=>{if(email().includes('@'))done(db.collection('vip').doc(email()).set({t:Date.now()}))};
   $('vr').onclick=()=>{if(email().includes('@')&&confirm('इसका VIP हटाएँ?'))done(db.collection('vip').doc(email()).delete())};
@@ -1262,6 +1263,65 @@ async function vip(){
   app.querySelectorAll('[data-ok]').forEach(x=>x.onclick=()=>done(db.collection('vip').doc(x.dataset.ok).set({t:Date.now()}).then(()=>db.collection('requests').doc(x.dataset.ok).delete())));
   app.querySelectorAll('[data-no]').forEach(x=>x.onclick=()=>{if(confirm('Request हटाएँ?'))done(db.collection('requests').doc(x.dataset.no).delete())});
  }catch(e){if(here())draw('<div class="card">⚠️ Course अभी नहीं खुल पाया। Internet check करो और दोबारा try करो।</div>')}
+}
+</script>
+<style>
+html body #app #bell{position:relative;width:48px;height:48px;min-width:48px;padding:0!important;border-radius:50%!important;font-size:1.4rem;display:inline-grid;place-items:center;vertical-align:middle;margin:0 8px 0 0}
+#bell em{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:9px;background:#d93025;color:#fff;font:800 12px/20px system-ui;font-style:normal}
+</style>
+<script>
+let notices=[],nUnsub=null,nUid='';
+const nRef=()=>firebase.firestore().collection('config').doc('vip');
+const unread=()=>notices.filter(n=>n.id>load('seenN',0)).length;
+function bellPaint(){
+ const me=document.getElementById('me');if(!me)return;
+ let b=document.getElementById('bell');
+ if(!b){b=document.createElement('button');b.id='bell';b.setAttribute('aria-label','Notification');me.insertAdjacentElement('beforebegin',b);b.onclick=noticeScreen}
+ const n=unread();b.innerHTML='🔔'+(n?`<em>${n}</em>`:'');
+}
+function phoneNotify(){
+ const n=notices[0];
+ if(!n||n.id<=load('ntfd',0)||n.id<=load('seenN',0)||!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;
+ save('ntfd',n.id);
+ navigator.serviceWorker.ready.then(r=>r.showNotification(n.title,{body:n.body,icon:'icon-192.png',tag:'omr'+n.id})).catch(()=>{});
+}
+// अपने-आप notification (सिर्फ़ admin के phone से लिखा जाता है)
+async function postNotice(title,body,ver){
+ const d=await nRef().get(),c=d.exists?d.data():{},vers=c.vers||[];
+ if(ver&&vers.includes(ver))return;
+ const set={notices:[{id:Date.now(),title,body},...(c.notices||[])].slice(0,20)};
+ if(ver)set.vers=[...vers,ver].slice(-30);
+ await nRef().set(set,{merge:true});
+}
+let verDone=false;
+function watchNotices(){
+ const uid=gUser&&window.firebase&&firebase.firestore?gUser.uid:'';
+ if(uid===nUid)return;
+ if(nUnsub)nUnsub();nUnsub=null;nUid=uid;if(!uid)return;
+ if(!verDone&&gUser.email.toLowerCase()===ADMIN){verDone=true;postNotice('✨ App update हुआ',NEWS[0],VER).catch(()=>{verDone=false})}
+ nUnsub=nRef().onSnapshot(d=>{notices=((d.exists&&d.data().notices)||[]).slice().sort((a,b)=>b.id-a.id);bellPaint();phoneNotify();
+  if(document.getElementById('nlist'))drawNotices()},()=>{nUid=''});
+}
+setInterval(watchNotices,1500);
+function drawNotices(){
+ const box=document.getElementById('nlist'),boss=gUser&&gUser.email.toLowerCase()===ADMIN;
+ box.innerHTML=notices.length?notices.map(n=>`<div class="card"><b>📢 ${esc(n.title)}</b><div class="vnote">${esc(n.body)}</div><small>${new Date(n.id).toLocaleString('hi-IN')}</small>${boss?`<button class="vbtn" data-nd="${n.id}">🗑 हटाओ</button>`:''}</div>`).join(''):'<div class="card" style="text-align:center">अभी कोई notification नहीं है।</div>';
+ box.querySelectorAll('[data-nd]').forEach(x=>x.onclick=()=>{if(confirm('हटाएँ?'))nRef().set({notices:notices.filter(n=>n.id!==+x.dataset.nd)},{merge:true})});
+ if(notices[0]){save('seenN',notices[0].id);save('ntfd',notices[0].id)}
+}
+function noticeScreen(){
+ document.body.className='testing';scrollTo(0,0);
+ const boss=gUser&&gUser.email.toLowerCase()===ADMIN,can=!!window.Notification;
+ app.innerHTML=`<button id="home">← Home</button><div class="card" style="text-align:center"><h1>🔔 Notification</h1>${can&&Notification.permission==='default'?'<button class="main vbtn" id="non">Phone notification चालू करो</button>':can&&Notification.permission==='granted'?'<p>✅ Phone notification चालू है</p>':''}</div>
+ ${boss?'<div class="card vf"><b>📤 सबको notification भेजो</b><input id="xt" maxlength="60" placeholder="Title, जैसे आज का test"><textarea id="xb" rows="3" maxlength="240" placeholder="Message लिखो"></textarea><button class="main vbtn" id="xs">भेजो</button><p id="xm"></p></div>':''}<div id="nlist"></div>`;
+ document.getElementById('home').onclick=home;
+ const on=document.getElementById('non');if(on)on.onclick=()=>Notification.requestPermission().then(noticeScreen);
+ const send=document.getElementById('xs');
+ if(send)send.onclick=()=>{const t=document.getElementById('xt').value.trim(),b=document.getElementById('xb').value.trim(),m=document.getElementById('xm');
+  if(!t||!b){m.textContent='Title और message दोनों लिखो';return}
+  m.textContent='⏳ भेज रहे हैं…';
+  nRef().set({notices:[{id:Date.now(),title:t,body:b},...notices].slice(0,20)},{merge:true}).then(()=>{m.textContent='✅ भेज दिया';document.getElementById('xt').value='';document.getElementById('xb').value=''},()=>m.textContent='❌ नहीं गया, internet check करो')};
+ drawNotices();
 }
 </script>
 <script>
@@ -1332,7 +1392,7 @@ home=function(){
  const at=()=>Math.round(sl.scrollLeft/(sl.clientWidth+10));
  sl.onscroll=()=>du.forEach((u,i)=>u.classList.toggle('on',i===at()));
  clearInterval(slideT);slideT=setInterval(()=>{if(!sl.isConnected){clearInterval(slideT);return}sl.scrollTo({left:(at()+1)%SL.length*(sl.clientWidth+10),behavior:'smooth'})},3500);
- nav('h');
+ nav('h');bellPaint();
 };
 const bar=document.createElement('nav');bar.id='bnav';
 bar.innerHTML=[['h','🏠','Home'],['t','📝','Test'],['r','📊','Report'],['p','👤','Profile']].map(x=>`<button data-b="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('');
