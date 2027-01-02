@@ -934,12 +934,12 @@ const kind=r=>yrs(r)?'p':BKS.has(r[0])?'b':r.length>5?'m':'n';
 const yr=r=>{const k=kind(r);return (FLAG.some(f=>r[0].includes(f))?'<span class="yr chk">⚠️ किताब से मिला लो</span> ':'')+(k==='p'?`<span class="yr">📅 PYQ: ${yrs(r)[2]}</span>${yrs(r)[2].includes(',')?' <span class="yr new">🔥 बार-बार पूछा गया</span>':''}`:k==='b'?'<span class="yr">📖 किताब से</span>':k==='m'?'<span class="yr">✍️ आपका सवाल</span>':'<span class="yr new">🆕 NEW</span>')};
 const KINDS=[['p','📅 PYQ (पुराने साल के)','साल के साथ'],['b','📖 किताब वाले','NCERT से बने'],['n','🆕 New सवाल','2027 की practice के लिए नए बने']];
 const SEL={mode:'p',n:10};
-const VER='02-01-2027 (4)';
-const NEWS=['💛 नया पीला design और lock screen notification','📢 अब नया PDF या update आने पर अपने-आप notification आएगा','🔔 नया Notification option','💛 नया पीला opening animation, और Paid Course अब options में सबसे पहले','📄 VIP में अब PDF notes','👑 नया VIP ONLY section','👑 नया logo और login वाला opening screen','☁️ Google से login करो, progress आपके email में save रहेगी','✨ नया opening animation और नया dashboard: PYQ, Model Test, सुनकर पढ़ो और बहुत कुछ','🔐 अब Google से login कर सकते हो: ऊपर कोने का profile icon दबाओ','📲 अब OMR Adda को app की तरह install करो: Chrome में ⋮ → Add to Home screen','👤 नया Profile: ऊपर कोने का icon दबाओ','🤍💙 नया White और Blue design','✍️ विज्ञान और सामाजिक विज्ञान के subjective सवाल, section-wise'];
+const VER='02-01-2027 (5)';
+const NEWS=['💛 OMR Adda में आपका स्वागत है! मन लगाकर पढ़ो, लक्ष्य 450+ 🎯'];
 function showNews(){
  if(document.getElementById('news'))return;
  const d=document.createElement('div');d.id='news';
- d.innerHTML=`<div><b>🎉 नया Update आ गया!</b>${NEWS.map(x=>`<p>${x}</p>`).join('')}<button>ठीक है 👍</button></div>`;
+ d.innerHTML=`<div><b>🎉 Welcome!</b>${NEWS.map(x=>`<p>${x}</p>`).join('')}<button>ठीक है 👍</button></div>`;
  document.body.appendChild(d);
  d.querySelector('button').onclick=()=>{try{save('ver',VER)}catch(e){}d.remove()};
 }
